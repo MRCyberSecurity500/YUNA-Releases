@@ -29,10 +29,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view android-v2.0.15 >/dev/null 2>&1; then
-            gh release upload android-v2.0.15 YUNA_2.0.15_aarch64.apk YUNA_2.0.15_armeabi-v7a.apk --clobber
+          if gh release view android-v2.0.15 --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload android-v2.0.15 YUNA_2.0.15_aarch64.apk YUNA_2.0.15_armeabi-v7a.apk --repo "${{ github.repository }}" --clobber
           else
             gh release create android-v2.0.15 YUNA_2.0.15_aarch64.apk YUNA_2.0.15_armeabi-v7a.apk \
+              --repo "${{ github.repository }}" \
               --target main \
               --title "YUNA Android v2.0.15" \
               --notes "YUNA Android 2.0.15 (versionCode 17)"
