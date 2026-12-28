@@ -1,0 +1,40 @@
+name: Publish YUNA Android v2.0.17
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APKs from serv00
+        run: |
+          curl -fsSL -o YUNA_2.0.17_aarch64.apk "https://yuna.scorpi872.serv00.net/api/app/download/2.0.17?arch=aarch64"
+          curl -fsSL -o YUNA_2.0.17_armeabi-v7a.apk "https://yuna.scorpi872.serv00.net/api/app/download/2.0.17?arch=armeabi-v7a"
+
+      - name: Verify SHA-256 checksums
+        run: |
+          printf '%s\n' \
+            'eddf1328317856a228ef4e7381e4190ac9a8e34b042c46794e908db0b3d56db1  YUNA_2.0.17_aarch64.apk' \
+            'f3d5f526946721de354a05e289cdfb2cad328fe19594bc0ead6672286f9698c4  YUNA_2.0.17_armeabi-v7a.apk' \
+            | sha256sum -c -
+
+      - name: Publish GitHub Release android-v2.0.17
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view android-v2.0.17 --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload android-v2.0.17 YUNA_2.0.17_aarch64.apk YUNA_2.0.17_armeabi-v7a.apk --repo "${{ github.repository }}" --clobber
+          else
+            gh release create android-v2.0.17 YUNA_2.0.17_aarch64.apk YUNA_2.0.17_armeabi-v7a.apk \
+              --repo "${{ github.repository }}" \
+              --target main \
+              --title "YUNA Android v2.0.17" \
+              --notes "YUNA Android 2.0.17"
+          fi
