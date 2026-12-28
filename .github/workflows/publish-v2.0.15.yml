@@ -20,10 +20,10 @@ jobs:
 
       - name: Verify SHA-256 checksums
         run: |
-          cat << 'EOF' | sha256sum -c -
-          8a7456d93814a21b659a17ca69d7be877d7af4931e201c0d7c9d3be559eb96be  YUNA_2.0.15_aarch64.apk
-          d0ff6a30635a4d4d50adb627477a14a909e2d2cf7af81852ceb8cbeff58eba6a  YUNA_2.0.15_armeabi-v7a.apk
-          EOF
+          printf '%s\n' \
+            '8a7456d93814a21b659a17ca69d7be877d7af4931e201c0d7c9d3be559eb96be  YUNA_2.0.15_aarch64.apk' \
+            'd0ff6a30635a4d4d50adb627477a14a909e2d2cf7af81852ceb8cbeff58eba6a  YUNA_2.0.15_armeabi-v7a.apk' \
+            | sha256sum -c -
 
       - name: Publish GitHub Release android-v2.0.15
         env:
@@ -35,7 +35,5 @@ jobs:
             gh release create android-v2.0.15 YUNA_2.0.15_aarch64.apk YUNA_2.0.15_armeabi-v7a.apk \
               --target main \
               --title "YUNA Android v2.0.15" \
-              --notes "YUNA Android 2.0.15 (versionCode 17)
-- \`YUNA_2.0.15_aarch64.apk\`: \`43021071\` bytes | SHA-256: \`8a7456d93814a21b659a17ca69d7be877d7af4931e201c0d7c9d3be559eb96be\`
-- \`YUNA_2.0.15_armeabi-v7a.apk\`: \`39824769\` bytes | SHA-256: \`d0ff6a30635a4d4d50adb627477a14a909e2d2cf7af81852ceb8cbeff58eba6a\`"
+              --notes "YUNA Android 2.0.15 (versionCode 17)"
           fi
