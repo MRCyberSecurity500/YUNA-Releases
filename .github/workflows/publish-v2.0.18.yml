@@ -1,0 +1,52 @@
+name: Publish YUNA Android v2.0.18
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-v2.0.18.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APKs from serv00
+        run: |
+          curl -fsSL -o YUNA_2.0.18_aarch64.apk "https://yuna.scorpi872.serv00.net/api/app/download/2.0.18?arch=aarch64"
+          curl -fsSL -o YUNA_2.0.18_armeabi-v7a.apk "https://yuna.scorpi872.serv00.net/api/app/download/2.0.18?arch=armeabi-v7a"
+
+      - name: Verify SHA-256 checksums and generate android-sha256sums.txt
+        run: |
+          printf '%s\n' \
+            'b144541be57e6c4ca80f1ea6e4d24a59295aa38a5068b5a83f9de9ad08f253d4  YUNA_2.0.18_aarch64.apk' \
+            'd6270672b9ddd1eaf9d93c12b0315c793881018b0229bbb49dd6ca1987dbafe6  YUNA_2.0.18_armeabi-v7a.apk' \
+            > android-sha256sums.txt
+          sha256sum -c android-sha256sums.txt
+
+      - name: Publish GitHub Release android-v2.0.18 (Latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES="تحديث YUNA 2.0.18: مزامنة تفاضلية سريعة وحذف لدى الجميع وتعديل الرسائل ومسح المحادثة، إشعارات فورية FCM وحذف الحساب مع مهلة استرداد، صور المجموعات وعرض مرة واحدة (View Once)، تحسين تخزين الوسائط المشفرة وإدارة التخزين، أيقونة التطبيق الجديدة وإصلاحات أمنية."
+          if gh release view android-v2.0.18 --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload android-v2.0.18 \
+              YUNA_2.0.18_aarch64.apk \
+              YUNA_2.0.18_armeabi-v7a.apk \
+              android-sha256sums.txt \
+              --repo "${{ github.repository }}" --clobber
+          else
+            gh release create android-v2.0.18 \
+              YUNA_2.0.18_aarch64.apk \
+              YUNA_2.0.18_armeabi-v7a.apk \
+              android-sha256sums.txt \
+              --repo "${{ github.repository }}" \
+              --target main \
+              --title "YUNA Android v2.0.18" \
+              --notes "$NOTES" \
+              --latest
+          fi
