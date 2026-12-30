@@ -2,6 +2,13 @@
 
 Official public distribution repository for **YUNA** Android APKs (binaries only, no source code).
 
+## Version 2.0.19 (Android)
+
+| Architecture | File Size | SHA-256 | Direct Download |
+| :--- | :--- | :--- | :--- |
+| `aarch64` (64-bit) | `52,379,288` bytes (`50.0 MB`) | `f533f0953d0328ff441f6d992b14a73d6ef5435cdb24a8d0bd80e9dcf3ee3216` | [YUNA_2.0.19_aarch64.apk](https://github.com/MRCyberSecurity500/YUNA-Releases/releases/download/android-v2.0.19/YUNA_2.0.19_aarch64.apk) |
+| `armeabi-v7a` (32-bit) | `46,959,188` bytes (`44.8 MB`) | `44abd89db035fda0ecbf4c315790e4ec598773ae5682e81e84003173843a16d0` | [YUNA_2.0.19_armeabi-v7a.apk](https://github.com/MRCyberSecurity500/YUNA-Releases/releases/download/android-v2.0.19/YUNA_2.0.19_armeabi-v7a.apk) |
+
 ## Version 2.0.18 (Android)
 
 | Architecture | File Size | SHA-256 | Direct Download |

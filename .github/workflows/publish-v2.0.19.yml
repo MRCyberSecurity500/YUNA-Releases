@@ -1,0 +1,52 @@
+name: Publish YUNA Android v2.0.19
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-v2.0.19.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APKs from serv00
+        run: |
+          curl -fsSL -o YUNA_2.0.19_aarch64.apk "https://yuna.scorpi872.serv00.net/api/app/download/2.0.19?arch=aarch64"
+          curl -fsSL -o YUNA_2.0.19_armeabi-v7a.apk "https://yuna.scorpi872.serv00.net/api/app/download/2.0.19?arch=armeabi-v7a"
+
+      - name: Verify SHA-256 checksums and generate android-sha256sums.txt
+        run: |
+          printf '%s\n' \
+            'f533f0953d0328ff441f6d992b14a73d6ef5435cdb24a8d0bd80e9dcf3ee3216  YUNA_2.0.19_aarch64.apk' \
+            '44abd89db035fda0ecbf4c315790e4ec598773ae5682e81e84003173843a16d0  YUNA_2.0.19_armeabi-v7a.apk' \
+            > android-sha256sums.txt
+          sha256sum -c android-sha256sums.txt
+
+      - name: Publish GitHub Release android-v2.0.19 (Latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES="تحديث YUNA 2.0.19: إصلاحات الحذف والتعديل وإشعارات الخلفية، حالات الفيديو المشفّرة، معاينة الوسائط بملء الشاشة، 8 ثيمات مجانية جديدة، تحسينات واجهة الدردشة والإعدادات، وتحسين تشغيل الخلفية."
+          if gh release view android-v2.0.19 --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload android-v2.0.19 \
+              YUNA_2.0.19_aarch64.apk \
+              YUNA_2.0.19_armeabi-v7a.apk \
+              android-sha256sums.txt \
+              --repo "${{ github.repository }}" --clobber
+          else
+            gh release create android-v2.0.19 \
+              YUNA_2.0.19_aarch64.apk \
+              YUNA_2.0.19_armeabi-v7a.apk \
+              android-sha256sums.txt \
+              --repo "${{ github.repository }}" \
+              --target main \
+              --title "YUNA Android v2.0.19" \
+              --notes "$NOTES" \
+              --latest
+          fi
