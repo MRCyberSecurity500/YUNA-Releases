@@ -1,0 +1,52 @@
+name: Publish YUNA Android v2.0.20
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-v2.0.20.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APKs from serv00
+        run: |
+          curl -fsSL -o YUNA_2.0.20_aarch64.apk "https://yuna.scorpi872.serv00.net/api/app/download/2.0.20?arch=aarch64"
+          curl -fsSL -o YUNA_2.0.20_armeabi-v7a.apk "https://yuna.scorpi872.serv00.net/api/app/download/2.0.20?arch=armeabi-v7a"
+
+      - name: Verify SHA-256 checksums and generate android-sha256sums.txt
+        run: |
+          printf '%s\n' \
+            '73ae03e9725efb92f08a0eb352170c71e5b70a47f199cab7ed7db55afdefbddb  YUNA_2.0.20_aarch64.apk' \
+            '4fead34b0dad9993fae9d0941bf57702f1cbb016d9bce8aed0ddca20af814e5b  YUNA_2.0.20_armeabi-v7a.apk' \
+            > android-sha256sums.txt
+          sha256sum -c android-sha256sums.txt
+
+      - name: Publish GitHub Release android-v2.0.20 (Latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES="تحديث YUNA 2.0.20: إصلاح اختفاء السجلات ووميض الصور وتكرار الإشعارات، فتح المحادثة عند آخر رسالة أو أول غير مقروءة، خيار حذف لدي، كابشن مشفّر للوسائط وعرض مرة واحدة، نسخة احتياطية مشفّرة (.yuna) في الإعدادات، وتحسين سرعة تحميل الحالات."
+          if gh release view android-v2.0.20 --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload android-v2.0.20 \
+              YUNA_2.0.20_aarch64.apk \
+              YUNA_2.0.20_armeabi-v7a.apk \
+              android-sha256sums.txt \
+              --repo "${{ github.repository }}" --clobber
+          else
+            gh release create android-v2.0.20 \
+              YUNA_2.0.20_aarch64.apk \
+              YUNA_2.0.20_armeabi-v7a.apk \
+              android-sha256sums.txt \
+              --repo "${{ github.repository }}" \
+              --target main \
+              --title "YUNA Android v2.0.20" \
+              --notes "$NOTES" \
+              --latest
+          fi
